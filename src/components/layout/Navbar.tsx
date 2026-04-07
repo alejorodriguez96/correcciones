@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { signOut } from 'next-auth/react'
 import { Button } from '@/components/ui/button'
+import { BadgeNotificaciones } from '@/components/layout/BadgeNotificaciones'
 
 interface Props {
   usuario: { name: string; email: string; rol: string }
@@ -18,6 +19,7 @@ export function Navbar({ usuario }: Props) {
           <span className="font-semibold text-slate-900">Correcciones</span>
           <Link href="/mi-semana" className="text-sm text-slate-600 hover:text-slate-900">
             Mi semana
+            <BadgeNotificaciones />
           </Link>
           <Link href="/revision" className="text-sm text-slate-600 hover:text-slate-900">
             Revisión
