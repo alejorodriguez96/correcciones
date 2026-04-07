@@ -60,13 +60,17 @@ export function EditorRubrica({ rubricaId }: Props) {
   }, [rubricaId])
 
   async function eliminarItem(itemId: string) {
-    const prevItems = items
-    setItems((prev) => prev.filter((i) => i.id !== itemId))
+    let snapshot: ItemRubrica[] = []
+    setItems((prev) => {
+      snapshot = prev
+      return prev.filter((i) => i.id !== itemId)
+    })
+    setError('')
     const res = await fetch(`/api/rubricas/${rubricaId}/items/${itemId}`, {
       method: 'DELETE',
     })
     if (!res.ok) {
-      setItems(prevItems)
+      setItems(snapshot)
       setError('No se pudo eliminar el ítem')
     }
   }
@@ -109,26 +113,33 @@ export function EditorRubrica({ rubricaId }: Props) {
   async function guardar() {
     setGuardando(true)
     setError('')
-    const res = await fetch(`/api/rubricas/${rubricaId}/items`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        items: items.map((item, i) => ({
-          titulo: item.titulo,
-          descripcion: item.descripcion,
-          tipo: item.tipo,
-          peso: item.peso,
-          puntajeMaximo: item.puntajeMaximo,
-          opcionesCualitativas: item.opcionesCualitativas,
-          orden: i,
-        })),
-      }),
-    })
-    if (!res.ok) {
+    try {
+      const res = await fetch(`/api/rubricas/${rubricaId}/items`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items: items.map((item, i) => ({
+            titulo: item.titulo,
+            descripcion: item.descripcion,
+            tipo: item.tipo,
+            peso: item.peso,
+            puntajeMaximo: item.puntajeMaximo,
+            opcionesCualitativas: item.opcionesCualitativas,
+            orden: i,
+          })),
+        }),
+      })
+      if (!res.ok) {
+        setError('No se pudo guardar la rúbrica')
+        return false
+      }
+      return true
+    } catch {
       setError('No se pudo guardar la rúbrica')
+      return false
+    } finally {
+      setGuardando(false)
     }
-    setGuardando(false)
-    return res.ok
   }
 
   if (cargando) {
