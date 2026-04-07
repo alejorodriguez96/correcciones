@@ -26,7 +26,7 @@ export default async function AdminAsignacionesPage() {
         alumno: { select: { nombre: true, legajo: true } },
         tp: { select: { titulo: true } },
       },
-      orderBy: { creadaEn: 'desc' },
+      orderBy: { fechaEntrega: 'desc' },
     }),
   ])
 

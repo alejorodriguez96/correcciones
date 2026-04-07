@@ -8,7 +8,7 @@ export default async function AdminEntregasPage() {
         alumno: { select: { nombre: true, legajo: true } },
         tp: { select: { titulo: true } },
       },
-      orderBy: { creadaEn: 'desc' },
+      orderBy: { fechaEntrega: 'desc' },
       take: 200,
     }),
     prisma.alumno.findMany({
@@ -27,9 +27,9 @@ export default async function AdminEntregasPage() {
       <GestionEntregas
         entregas={entregas.map((e) => ({
           id: e.id,
-          urlMR: e.urlMR,
+          urlMR: e.urlMr,
           estado: e.estado,
-          creadaEn: e.creadaEn,
+          creadaEn: e.fechaEntrega,
           alumno: e.alumno,
           tp: e.tp,
         }))}
