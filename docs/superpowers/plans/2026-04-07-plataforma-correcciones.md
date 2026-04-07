@@ -1,5 +1,9 @@
 # Plataforma de Correcciones — Plan de Implementación
 
+> **ESTADO: IMPLEMENTACIÓN COMPLETA** — Todas las fases (1, 2, 3) implementadas y commiteadas.
+> Tags de checkpoint: `checkpoint-fase1`, `checkpoint-fase2`, `checkpoint-fase3`.
+> 41 tests unitarios pasan. Pendiente: migración de BD (`npx prisma migrate dev --name init`), seed (`npx prisma db seed`), verificación de build (`npm run build`).
+
 > **Para agentes:** SUB-SKILL REQUERIDO: Usar `superpowers:subagent-driven-development` (recomendado) o `superpowers:executing-plans` para implementar este plan tarea por tarea. Los pasos usan sintaxis checkbox (`- [ ]`) para seguimiento.
 
 **Goal:** Construir una plataforma web interna para docentes universitarios que centralice el ciclo de vida de correcciones de trabajos prácticos, desde la carga hasta la aprobación final.
