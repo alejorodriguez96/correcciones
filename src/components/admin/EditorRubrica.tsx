@@ -60,6 +60,10 @@ export function EditorRubrica({ rubricaId }: Props) {
   }, [rubricaId])
 
   async function eliminarItem(itemId: string) {
+    if (itemId.startsWith('nuevo-')) {
+      setItems((prev) => prev.filter((i) => i.id !== itemId))
+      return
+    }
     let snapshot: ItemRubrica[] = []
     setItems((prev) => {
       snapshot = prev

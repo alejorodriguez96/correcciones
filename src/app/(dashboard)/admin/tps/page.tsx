@@ -20,10 +20,10 @@ export default async function AdminTPsPage() {
     <div>
       <h1 className="text-2xl font-bold text-slate-900 mb-6">Gestión de TPs</h1>
       <GestionTPs
-        tps={tps.map((t) => ({
+        tps={tps.map(({ rubrica, notaMaxima, ...t }) => ({
           ...t,
-          notaMaxima: t.notaMaxima ? Number(t.notaMaxima) : null,
-          rubricaId: t.rubrica?.id ?? null,
+          notaMaxima: notaMaxima ? Number(notaMaxima) : null,
+          rubricaId: rubrica?.id ?? null,
         }))}
       />
     </div>

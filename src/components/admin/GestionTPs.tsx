@@ -109,7 +109,8 @@ export function GestionTPs({ tps: inicial }: Props) {
                     variant="outline"
                     size="sm"
                     onClick={() => {
-                      setRubricaAbierta(t.rubricaId!)
+                      if (!t.rubricaId) return
+                      setRubricaAbierta(t.rubricaId)
                       setTituloRubrica(t.titulo)
                     }}
                   >
