@@ -54,7 +54,7 @@ export function GestionEntregas({ entregas: inicial, alumnos, tps }: Props) {
     const res = await fetch('/api/entregas', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ alumnoId, tpId, urlMR }),
+      body: JSON.stringify({ alumnoId, tpId, urlMr: urlMR }),
     })
     if (!res.ok) {
       const data = await res.json().catch(() => ({}))
