@@ -35,7 +35,7 @@ export function GestionRevisores({ semanas: inicial, docentes }: Props) {
     const res = await fetch('/api/semanas-revision', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ semana, docenteId }),
+      body: JSON.stringify({ semana, revisorId: docenteId }),
     })
     if (!res.ok) {
       const data = await res.json().catch(() => ({}))
