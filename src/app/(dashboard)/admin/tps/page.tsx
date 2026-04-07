@@ -11,6 +11,7 @@ export default async function AdminTPsPage() {
       tipoEvaluacion: true,
       notaMaxima: true,
       activo: true,
+      rubrica: { select: { id: true } },
     },
     orderBy: { semana: 'desc' },
   })
@@ -22,6 +23,7 @@ export default async function AdminTPsPage() {
         tps={tps.map((t) => ({
           ...t,
           notaMaxima: t.notaMaxima ? Number(t.notaMaxima) : null,
+          rubricaId: t.rubrica?.id ?? null,
         }))}
       />
     </div>

@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Badge } from '@/components/ui/badge'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { EditorRubrica } from '@/components/admin/EditorRubrica'
 
 interface TP {
   id: string
@@ -17,6 +18,7 @@ interface TP {
   tipoEvaluacion: 'NUMERICA' | 'CUALITATIVA' | 'MIXTA'
   notaMaxima: number | null
   activo: boolean
+  rubricaId: string | null
 }
 
 interface Props {
@@ -26,6 +28,8 @@ interface Props {
 export function GestionTPs({ tps: inicial }: Props) {
   const [tps, setTps] = useState(inicial)
   const [abrirNuevo, setAbrirNuevo] = useState(false)
+  const [rubricaAbierta, setRubricaAbierta] = useState<string | null>(null)
+  const [tituloRubrica, setTituloRubrica] = useState('')
   const [titulo, setTitulo] = useState('')
   const [descripcion, setDescripcion] = useState('')
   const [semana, setSemana] = useState('')
@@ -52,7 +56,14 @@ export function GestionTPs({ tps: inicial }: Props) {
       return
     }
     const nuevo = await res.json()
-    setTps((prev) => [nuevo, ...prev])
+    setTps((prev) => [
+      {
+        ...nuevo,
+        notaMaxima: nuevo.notaMaxima ? Number(nuevo.notaMaxima) : null,
+        rubricaId: nuevo.rubrica?.id ?? null,
+      },
+      ...prev,
+    ])
     setTitulo('')
     setDescripcion('')
     setSemana('')
@@ -78,6 +89,7 @@ export function GestionTPs({ tps: inicial }: Props) {
             <TableHead>Semana</TableHead>
             <TableHead>Tipo</TableHead>
             <TableHead>Nota máx.</TableHead>
+            <TableHead>Rúbrica</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -91,11 +103,27 @@ export function GestionTPs({ tps: inicial }: Props) {
                 <Badge variant="secondary">{t.tipoEvaluacion}</Badge>
               </TableCell>
               <TableCell className="text-sm">{t.notaMaxima ?? '—'}</TableCell>
+              <TableCell>
+                {t.rubricaId ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setRubricaAbierta(t.rubricaId)
+                      setTituloRubrica(t.titulo)
+                    }}
+                  >
+                    Editar rúbrica
+                  </Button>
+                ) : (
+                  <span className="text-xs text-slate-400">Sin rúbrica</span>
+                )}
+              </TableCell>
             </TableRow>
           ))}
           {tps.length === 0 && (
             <TableRow>
-              <TableCell colSpan={4} className="text-center text-slate-500 py-8">
+              <TableCell colSpan={5} className="text-center text-slate-500 py-8">
                 No hay TPs registrados.
               </TableCell>
             </TableRow>
@@ -103,6 +131,7 @@ export function GestionTPs({ tps: inicial }: Props) {
         </TableBody>
       </Table>
 
+      {/* Modal: nuevo TP */}
       <Dialog open={abrirNuevo} onOpenChange={setAbrirNuevo}>
         <DialogContent>
           <DialogHeader>
@@ -160,6 +189,19 @@ export function GestionTPs({ tps: inicial }: Props) {
               </Button>
             </div>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal: editor de rúbrica */}
+      <Dialog
+        open={rubricaAbierta !== null}
+        onOpenChange={(open) => { if (!open) setRubricaAbierta(null) }}
+      >
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Rúbrica — {tituloRubrica}</DialogTitle>
+          </DialogHeader>
+          {rubricaAbierta && <EditorRubrica rubricaId={rubricaAbierta} />}
         </DialogContent>
       </Dialog>
     </div>
