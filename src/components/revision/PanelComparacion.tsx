@@ -1,6 +1,6 @@
 interface OtraCorreccion {
   id: string
-  notaFinal: number | null
+  notaSugerida: number | null
   asignacion: {
     docente: { nombre: string }
     entrega: { alumno: { nombre: string } }
@@ -8,7 +8,6 @@ interface OtraCorreccion {
   items: Array<{
     itemRubrica: { titulo: string }
     puntaje: number | null
-    valorCualitativo: string | null
   }>
 }
 
@@ -29,13 +28,13 @@ export function PanelComparacion({ otrasCorrecciones }: Props) {
           <div key={otra.id} className="bg-white border rounded p-3 text-sm space-y-2">
             <div className="flex justify-between">
               <span className="font-medium">{otra.asignacion.docente.nombre}</span>
-              <span className="text-slate-500">Nota: {otra.notaFinal ?? '—'}</span>
+              <span className="text-slate-500">Nota: {otra.notaSugerida ?? '—'}</span>
             </div>
             <div className="space-y-1">
               {otra.items.map((item, i) => (
                 <div key={i} className="flex justify-between text-xs text-slate-600">
                   <span className="truncate max-w-[140px]">{item.itemRubrica.titulo}</span>
-                  <span>{item.puntaje ?? item.valorCualitativo ?? '—'}</span>
+                  <span>{item.puntaje ?? '—'}</span>
                 </div>
               ))}
             </div>

@@ -16,7 +16,7 @@ import {
 
 interface Correccion {
   id: string
-  notaFinal: number | null
+  notaSugerida: number | null
   asignacion: {
     entrega: {
       alumno: { nombre: string; legajo: string }
@@ -105,7 +105,7 @@ export function TablaRevision({ correcciones, total, aprobadas }: Props) {
               </TableCell>
               <TableCell className="text-sm">{c.asignacion.entrega.tp.titulo}</TableCell>
               <TableCell className="text-sm">{c.asignacion.docente.nombre}</TableCell>
-              <TableCell>{c.notaFinal ?? '—'}</TableCell>
+              <TableCell>{c.notaSugerida ?? '—'}</TableCell>
               <TableCell>
                 <Button asChild size="sm" variant="outline">
                   <Link href={`/revision/${c.id}`}>Revisar</Link>

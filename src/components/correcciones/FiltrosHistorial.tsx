@@ -22,7 +22,7 @@ interface Props {
   correcciones: Array<{
     id: string
     estado: string
-    notaFinal: number | null
+    notaSugerida: number | null
     actualizadaEn: Date | string
     alumno: { nombre: string; legajo: string }
     tp: { titulo: string }
@@ -161,7 +161,7 @@ export function FiltrosHistorial({
                   }
                 />
               </TableCell>
-              <TableCell>{c.notaFinal ?? '—'}</TableCell>
+              <TableCell>{c.notaSugerida ?? '—'}</TableCell>
               <TableCell>
                 <Button asChild size="sm" variant="outline">
                   <Link href={`/correccion/${c.id}`}>Ver</Link>
