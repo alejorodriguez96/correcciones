@@ -87,7 +87,7 @@ export default async function HistorialPage({
         correcciones={correcciones.map((c) => ({
           id: c.id,
           estado: c.estado,
-          notaFinal: c.notaFinal ? Number(c.notaFinal) : null,
+          notaSugerida: c.notaSugerida ? Number(c.notaSugerida) : null,
           actualizadaEn: c.actualizadaEn,
           alumno: c.asignacion.entrega.alumno,
           tp: c.asignacion.entrega.tp,
