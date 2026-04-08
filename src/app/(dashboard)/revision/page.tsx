@@ -63,7 +63,7 @@ export default async function RevisionPage() {
       <TablaRevision
         correcciones={pendientes.map((c) => ({
           id: c.id,
-          notaFinal: c.notaFinal ? Number(c.notaFinal) : null,
+          notaSugerida: c.notaSugerida ? Number(c.notaSugerida) : null,
           asignacion: {
             entrega: {
               alumno: {
