@@ -153,7 +153,7 @@ export async function PUT(
       data: {
         comentarioGeneral,
         notaCalculada,
-        notaSugerida: notaSugerida !== undefined ? notaSugerida : null,
+        ...(notaSugerida !== undefined && { notaSugerida }),
         estado: nuevoEstado,
       },
       include: { items: { include: { itemRubrica: true } } },

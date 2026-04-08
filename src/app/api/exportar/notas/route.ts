@@ -40,7 +40,7 @@ export async function GET(request: Request) {
       c.asignacion.entrega.alumno.nombre,
       c.asignacion.entrega.tp.titulo,
       new Date(c.asignacion.semana).toLocaleDateString('es-AR'),
-      c.notaSugerida !== null ? Number(c.notaSugerida).toString() : '',
+      (c.notaSugerida ?? c.notaCalculada) !== null ? Number(c.notaSugerida ?? c.notaCalculada).toString() : '',
       c.asignacion.docente.nombre,
       c.aprobadaPor?.nombre ?? '',
       c.aprobadaEn ? new Date(c.aprobadaEn).toLocaleDateString('es-AR') : '',

@@ -19,11 +19,15 @@ export async function GET(request: Request) {
   }
 
   const correccionesAprobadas = await prisma.correccion.findMany({
-    where: { estado: 'APROBADA', notaSugerida: { not: null }, asignacion: filtroAsignacion },
-    select: { notaSugerida: true, creadaEn: true, aprobadaEn: true },
+    where: {
+      estado: 'APROBADA',
+      OR: [{ notaSugerida: { not: null } }, { notaCalculada: { not: null } }],
+      asignacion: filtroAsignacion,
+    },
+    select: { notaSugerida: true, notaCalculada: true, creadaEn: true, aprobadaEn: true },
   })
 
-  const notas = correccionesAprobadas.map((c) => Number(c.notaSugerida))
+  const notas = correccionesAprobadas.map((c) => Number(c.notaSugerida ?? c.notaCalculada))
   const promedio =
     notas.length > 0 ? notas.reduce((a, b) => a + b, 0) / notas.length : null
 
