@@ -58,29 +58,24 @@ export default async function CorreccionPage({
           id: correccion.id,
           estado: correccion.estado,
           comentarioGeneral: correccion.comentarioGeneral,
-          notaFinal: correccion.notaFinal ? Number(correccion.notaFinal) : null,
+          notaSugerida: correccion.notaSugerida ? Number(correccion.notaSugerida) : null,
           comentarioRevisor: correccion.comentarioRevisor,
           items: correccion.items.map((i) => ({
             itemRubricaId: i.itemRubricaId,
             puntaje: i.puntaje ? Number(i.puntaje) : null,
-            valorCualitativo: i.valorCualitativo,
             comentario: i.comentario,
           })),
         }}
         tpId={entrega.tp.id}
         tp={{
           titulo: entrega.tp.titulo,
-          tipoEvaluacion: entrega.tp.tipoEvaluacion,
           notaMaxima: entrega.tp.notaMaxima ? Number(entrega.tp.notaMaxima) : null,
           rubrica: {
             items: (entrega.tp.rubrica?.items ?? []).map((item) => ({
               id: item.id,
               titulo: item.titulo,
               descripcion: item.descripcion,
-              tipo: item.tipo,
-              puntajeMaximo: item.puntajeMaximo ? Number(item.puntajeMaximo) : null,
-              opcionesCualitativas: item.opcionesCualitativas,
-              peso: Number(item.peso),
+              valor: Number(item.valor),
             })),
           },
         }}
