@@ -1,16 +1,16 @@
 type ItemMarkdown = {
-  itemRubrica: { titulo: string; tipo: 'NUMERICO' | 'CUALITATIVO' }
+  titulo: string
   puntaje: number | null
-  puntajeMaximo: number | null
   comentario: string | null
 }
 
 type EntradaMarkdown = {
-  tp: { titulo: string; tipoEvaluacion: 'NUMERICA' | 'CUALITATIVA' | 'MIXTA' }
+  tp: { titulo: string }
   alumno: { nombre: string; legajo: string }
   correccion: {
     comentarioGeneral: string | null
-    notaFinal: number | null
+    notaSugerida: number | null
+    notaCalculada: number | null
     items: ItemMarkdown[]
   }
 }
@@ -26,17 +26,8 @@ export function generarTextoMarkdown(entrada: EntradaMarkdown): string {
   lineas.push('')
 
   for (const item of correccion.items) {
-    if (item.itemRubrica.tipo === 'NUMERICO') {
-      const puntaje =
-        item.puntaje !== null && item.puntajeMaximo !== null
-          ? `${item.puntaje}/${item.puntajeMaximo}`
-          : 'Sin evaluar'
-      lineas.push(`**${item.itemRubrica.titulo}:** ${puntaje}`)
-    } else {
-      const valor = item.puntaje !== null ? String(item.puntaje) : 'Sin evaluar'
-      lineas.push(`**${item.itemRubrica.titulo}:** ${valor}`)
-    }
-
+    const puntaje = item.puntaje !== null ? String(item.puntaje) : 'Sin evaluar'
+    lineas.push(`**${item.titulo}:** ${puntaje}`)
     if (item.comentario) {
       lineas.push(`> ${item.comentario}`)
     }
@@ -50,8 +41,9 @@ export function generarTextoMarkdown(entrada: EntradaMarkdown): string {
     lineas.push('')
   }
 
-  if (correccion.notaFinal !== null) {
-    lineas.push(`**Nota final: ${correccion.notaFinal}**`)
+  const nota = correccion.notaSugerida ?? correccion.notaCalculada
+  if (nota !== null) {
+    lineas.push(`**Nota final: ${nota}**`)
   }
 
   return lineas.join('\n')
