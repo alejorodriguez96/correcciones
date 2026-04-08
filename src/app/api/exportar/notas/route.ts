@@ -34,13 +34,13 @@ export async function GET(request: Request) {
   })
 
   const filas = [
-    ['Legajo', 'Alumno', 'TP', 'Semana', 'Nota Final', 'Docente Corrector', 'Aprobada Por', 'Fecha Aprobación'],
+    ['Legajo', 'Alumno', 'TP', 'Semana', 'Nota Sugerida', 'Docente Corrector', 'Aprobada Por', 'Fecha Aprobación'],
     ...correcciones.map((c) => [
       c.asignacion.entrega.alumno.legajo,
       c.asignacion.entrega.alumno.nombre,
       c.asignacion.entrega.tp.titulo,
       new Date(c.asignacion.semana).toLocaleDateString('es-AR'),
-      c.notaFinal !== null ? Number(c.notaFinal).toString() : '',
+      c.notaSugerida !== null ? Number(c.notaSugerida).toString() : '',
       c.asignacion.docente.nombre,
       c.aprobadaPor?.nombre ?? '',
       c.aprobadaEn ? new Date(c.aprobadaEn).toLocaleDateString('es-AR') : '',
