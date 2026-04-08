@@ -10,10 +10,7 @@ interface ItemRubrica {
   id: string
   titulo: string
   descripcion: string | null
-  tipo: 'NUMERICO' | 'CUALITATIVO'
-  peso: number
-  puntajeMaximo: number | null
-  opcionesCualitativas: string[]
+  valor: number
   orden: number
 }
 
@@ -23,10 +20,7 @@ interface Props {
 
 const ITEM_VACIO = {
   titulo: '',
-  tipo: 'NUMERICO' as 'NUMERICO' | 'CUALITATIVO',
-  peso: '',
-  puntajeMaximo: '',
-  opcionesCualitativas: [] as string[],
+  valor: '',
   descripcion: '',
 }
 
@@ -36,7 +30,6 @@ export function EditorRubrica({ rubricaId }: Props) {
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState('')
   const [form, setForm] = useState(ITEM_VACIO)
-  const [opcionInput, setOpcionInput] = useState('')
 
   useEffect(() => {
     setCargando(true)
@@ -50,8 +43,7 @@ export function EditorRubrica({ rubricaId }: Props) {
         setItems(
           data.items.map((item: ItemRubrica) => ({
             ...item,
-            peso: Number(item.peso),
-            puntajeMaximo: item.puntajeMaximo ? Number(item.puntajeMaximo) : null,
+            valor: Number(item.valor),
           }))
         )
       })
@@ -85,33 +77,11 @@ export function EditorRubrica({ rubricaId }: Props) {
       id: `nuevo-${Date.now()}`,
       titulo: form.titulo.trim(),
       descripcion: form.descripcion.trim() || null,
-      tipo: form.tipo,
-      peso: Number(form.peso) || 0,
-      puntajeMaximo: form.tipo === 'NUMERICO' && form.puntajeMaximo ? Number(form.puntajeMaximo) : null,
-      opcionesCualitativas: form.tipo === 'CUALITATIVO' ? form.opcionesCualitativas : [],
+      valor: Number(form.valor) || 0,
       orden: items.length,
     }
     setItems((prev) => [...prev, nuevoItem])
     setForm(ITEM_VACIO)
-    setOpcionInput('')
-  }
-
-  function agregarOpcion(e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === 'Enter') {
-      e.preventDefault()
-      const val = opcionInput.trim()
-      if (val && !form.opcionesCualitativas.includes(val)) {
-        setForm((f) => ({ ...f, opcionesCualitativas: [...f.opcionesCualitativas, val] }))
-      }
-      setOpcionInput('')
-    }
-  }
-
-  function quitarOpcion(opcion: string) {
-    setForm((f) => ({
-      ...f,
-      opcionesCualitativas: f.opcionesCualitativas.filter((o) => o !== opcion),
-    }))
   }
 
   async function guardar() {
@@ -125,10 +95,7 @@ export function EditorRubrica({ rubricaId }: Props) {
           items: items.map((item, i) => ({
             titulo: item.titulo,
             descripcion: item.descripcion,
-            tipo: item.tipo,
-            peso: item.peso,
-            puntajeMaximo: item.puntajeMaximo,
-            opcionesCualitativas: item.opcionesCualitativas,
+            valor: item.valor,
             orden: i,
           })),
         }),
@@ -154,7 +121,6 @@ export function EditorRubrica({ rubricaId }: Props) {
     <div className="space-y-4">
       {error && <p className="text-sm text-red-600">{error}</p>}
 
-      {/* Lista de ítems existentes */}
       {items.length === 0 ? (
         <p className="text-sm text-slate-500">Sin ítems todavía.</p>
       ) : (
@@ -167,13 +133,7 @@ export function EditorRubrica({ rubricaId }: Props) {
               <div className="space-y-0.5">
                 <p className="text-sm font-medium text-slate-800">{item.titulo}</p>
                 <p className="text-xs text-slate-500">
-                  {item.tipo} · peso {item.peso}
-                  {item.tipo === 'NUMERICO' && item.puntajeMaximo != null
-                    ? ` · máx ${item.puntajeMaximo}`
-                    : ''}
-                  {item.tipo === 'CUALITATIVO' && item.opcionesCualitativas.length > 0
-                    ? ` · ${item.opcionesCualitativas.join(', ')}`
-                    : ''}
+                  valor {item.valor > 0 ? `+${item.valor}` : item.valor}
                 </p>
                 {item.descripcion && (
                   <p className="text-xs text-slate-400">{item.descripcion}</p>
@@ -192,7 +152,6 @@ export function EditorRubrica({ rubricaId }: Props) {
         </div>
       )}
 
-      {/* Formulario de nuevo ítem */}
       <div className="border border-dashed border-slate-300 rounded-md p-4 space-y-3 bg-white">
         <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Nuevo ítem</p>
 
@@ -201,84 +160,22 @@ export function EditorRubrica({ rubricaId }: Props) {
           <Input
             value={form.titulo}
             onChange={(e) => setForm((f) => ({ ...f, titulo: e.target.value }))}
-            placeholder="Ej: Manejo de errores"
+            placeholder="Ej: Todas las pruebas pasaron"
             className="mt-1"
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <Label className="text-xs">Tipo</Label>
-            <select
-              className="w-full border rounded px-3 py-2 text-sm mt-1"
-              value={form.tipo}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, tipo: e.target.value as 'NUMERICO' | 'CUALITATIVO' }))
-              }
-            >
-              <option value="NUMERICO">Numérico</option>
-              <option value="CUALITATIVO">Cualitativo</option>
-            </select>
-          </div>
-          <div>
-            <Label className="text-xs">Peso (ej: 0.4)</Label>
-            <Input
-              type="number"
-              step="0.01"
-              min="0"
-              value={form.peso}
-              onChange={(e) => setForm((f) => ({ ...f, peso: e.target.value }))}
-              placeholder="0.0"
-              className="mt-1"
-            />
-          </div>
+        <div>
+          <Label className="text-xs">Valor de referencia (puede ser negativo)</Label>
+          <Input
+            type="number"
+            step={1}
+            value={form.valor}
+            onChange={(e) => setForm((f) => ({ ...f, valor: e.target.value }))}
+            placeholder="Ej: 10, -2, 0"
+            className="mt-1 w-32"
+          />
         </div>
-
-        {form.tipo === 'NUMERICO' && (
-          <div>
-            <Label className="text-xs">Puntaje máximo</Label>
-            <Input
-              type="number"
-              min="0"
-              value={form.puntajeMaximo}
-              onChange={(e) => setForm((f) => ({ ...f, puntajeMaximo: e.target.value }))}
-              placeholder="Ej: 10"
-              className="mt-1"
-            />
-          </div>
-        )}
-
-        {form.tipo === 'CUALITATIVO' && (
-          <div>
-            <Label className="text-xs">Opciones (Enter para agregar)</Label>
-            <Input
-              value={opcionInput}
-              onChange={(e) => setOpcionInput(e.target.value)}
-              onKeyDown={agregarOpcion}
-              placeholder="Ej: Aprobado"
-              className="mt-1"
-            />
-            {form.opcionesCualitativas.length > 0 && (
-              <div className="flex flex-wrap gap-1 mt-2">
-                {form.opcionesCualitativas.map((op) => (
-                  <span
-                    key={op}
-                    className="inline-flex items-center gap-1 bg-slate-100 text-slate-700 text-xs px-2 py-0.5 rounded-full"
-                  >
-                    {op}
-                    <button
-                      type="button"
-                      onClick={() => quitarOpcion(op)}
-                      className="text-slate-400 hover:text-slate-700"
-                    >
-                      ×
-                    </button>
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
 
         <div>
           <Label className="text-xs">Descripción (opcional)</Label>
@@ -301,7 +198,6 @@ export function EditorRubrica({ rubricaId }: Props) {
         </Button>
       </div>
 
-      {/* Botón guardar */}
       <div className="flex justify-end pt-2">
         <Button onClick={guardar} disabled={guardando}>
           {guardando ? 'Guardando...' : 'Guardar rúbrica'}
