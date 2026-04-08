@@ -29,26 +29,19 @@ enum RolUsuario {
 }
 
 model TP {
-  id             String         @id @default(cuid())
-  titulo         String
-  descripcion    String?
-  semana         DateTime       @db.Date
-  tipoEvaluacion TipoEvaluacion @map("tipo_evaluacion")
-  notaMaxima     Decimal?       @map("nota_maxima") @db.Decimal(5, 2)
-  rubricaId      String?        @map("rubrica_id")
-  activo         Boolean        @default(true)
-  creadoEn       DateTime       @default(now()) @map("creado_en")
+  id          String    @id @default(cuid())
+  titulo      String
+  descripcion String?
+  semana      DateTime  @db.Date
+  notaMaxima  Decimal?  @map("nota_maxima") @db.Decimal(5, 2)
+  rubricaId   String?   @map("rubrica_id")
+  activo      Boolean   @default(true)
+  creadoEn    DateTime  @default(now()) @map("creado_en")
 
   rubrica  Rubrica?  @relation(fields: [rubricaId], references: [id])
   entregas Entrega[]
 
   @@map("tps")
-}
-
-enum TipoEvaluacion {
-  NUMERICA
-  CUALITATIVA
-  MIXTA
 }
 
 model Rubrica {
@@ -64,25 +57,17 @@ model Rubrica {
 }
 
 model ItemRubrica {
-  id                   String   @id @default(cuid())
-  rubricaId            String   @map("rubrica_id")
-  titulo               String
-  descripcion          String?
-  tipo                 TipoItem
-  peso                 Decimal  @db.Decimal(4, 3)
-  opcionesCualitativas String[] @map("opciones_cualitativas")
-  puntajeMaximo        Decimal? @map("puntaje_maximo") @db.Decimal(5, 2)
-  orden                Int      @default(0)
+  id          String   @id @default(cuid())
+  rubricaId   String   @map("rubrica_id")
+  titulo      String
+  descripcion String?
+  valor       Decimal  @db.Decimal(5, 2)
+  orden       Int      @default(0)
 
   rubrica         Rubrica          @relation(fields: [rubricaId], references: [id], onDelete: Cascade)
   itemsCorreccion ItemCorreccion[]
 
   @@map("items_rubrica")
-}
-
-enum TipoItem {
-  NUMERICO
-  CUALITATIVO
 }
 
 model Alumno {
@@ -140,15 +125,16 @@ model Correccion {
   asignacionId      String           @map("asignacion_id")
   estado            EstadoCorreccion @default(BORRADOR)
   comentarioGeneral String?          @map("comentario_general")
-  notaFinal         Decimal?         @map("nota_final") @db.Decimal(5, 2)
+  notaCalculada     Decimal?         @map("nota_calculada") @db.Decimal(5, 2)
+  notaSugerida      Decimal?         @map("nota_sugerida") @db.Decimal(5, 2)
   aprobadaPorId     String?          @map("aprobada_por")
   aprobadaEn        DateTime?        @map("aprobada_en")
   comentarioRevisor String?          @map("comentario_revisor")
-  creadaEn          DateTime         @default(now()) @map("creada_en")
+  creadaEn          DateTime         @default(now()) @map("creado_en")
   actualizadaEn     DateTime         @updatedAt @map("actualizada_en")
 
-  asignacion  Asignacion     @relation(fields: [asignacionId], references: [id])
-  aprobadaPor Usuario?       @relation("AprobadaPor", fields: [aprobadaPorId], references: [id])
+  asignacion  Asignacion      @relation(fields: [asignacionId], references: [id])
+  aprobadaPor Usuario?        @relation("AprobadaPor", fields: [aprobadaPorId], references: [id])
   items       ItemCorreccion[]
   auditLog    AuditLog[]
 
@@ -163,12 +149,11 @@ enum EstadoCorreccion {
 }
 
 model ItemCorreccion {
-  id               String   @id @default(cuid())
-  correccionId     String   @map("correccion_id")
-  itemRubricaId    String   @map("item_rubrica_id")
-  puntaje          Decimal? @db.Decimal(5, 2)
-  valorCualitativo String?  @map("valor_cualitativo")
-  comentario       String?
+  id            String   @id @default(cuid())
+  correccionId  String   @map("correccion_id")
+  itemRubricaId String   @map("item_rubrica_id")
+  puntaje       Decimal? @db.Decimal(5, 2)
+  comentario    String?
 
   correccion  Correccion  @relation(fields: [correccionId], references: [id], onDelete: Cascade)
   itemRubrica ItemRubrica @relation(fields: [itemRubricaId], references: [id])
