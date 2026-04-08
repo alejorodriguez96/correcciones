@@ -12,17 +12,14 @@ export async function POST(
   }
 
   const body = await request.json()
-  const { titulo, descripcion, tipo, peso, opcionesCualitativas, puntajeMaximo, orden } = body
+  const { titulo, descripcion, valor, orden } = body
 
   const item = await prisma.itemRubrica.create({
     data: {
       rubricaId: params.id,
       titulo,
       descripcion,
-      tipo,
-      peso: Number(peso),
-      opcionesCualitativas: opcionesCualitativas ?? [],
-      puntajeMaximo: puntajeMaximo ? Number(puntajeMaximo) : null,
+      valor: Number(valor),
       orden: orden ?? 0,
     },
   })
@@ -44,10 +41,7 @@ export async function PUT(
     items: Array<{
       titulo: string
       descripcion?: string
-      tipo: string
-      peso: number
-      opcionesCualitativas: string[]
-      puntajeMaximo?: number
+      valor: number
       orden: number
     }>
   }
@@ -59,10 +53,7 @@ export async function PUT(
         rubricaId: params.id,
         titulo: item.titulo,
         descripcion: item.descripcion,
-        tipo: item.tipo as 'NUMERICO' | 'CUALITATIVO',
-        peso: item.peso,
-        opcionesCualitativas: item.opcionesCualitativas,
-        puntajeMaximo: item.puntajeMaximo ?? null,
+        valor: item.valor,
         orden: item.orden,
       })),
     }),
