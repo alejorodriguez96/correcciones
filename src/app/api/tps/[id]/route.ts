@@ -28,7 +28,7 @@ export async function PATCH(
   }
 
   const body = await request.json()
-  const { titulo, descripcion, semana, tipoEvaluacion, notaMaxima, activo } = body
+  const { titulo, descripcion, semana, notaMaxima, activo } = body
 
   const tp = await prisma.tP.update({
     where: { id: params.id },
@@ -36,7 +36,6 @@ export async function PATCH(
       titulo,
       descripcion,
       semana: semana ? new Date(semana) : undefined,
-      tipoEvaluacion,
       notaMaxima: notaMaxima !== undefined ? (notaMaxima ? Number(notaMaxima) : null) : undefined,
       activo,
     },

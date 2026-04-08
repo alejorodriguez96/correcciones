@@ -21,9 +21,9 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json()
-  const { titulo, descripcion, semana, tipoEvaluacion, notaMaxima } = body
+  const { titulo, descripcion, semana, notaMaxima } = body
 
-  if (!titulo || !semana || !tipoEvaluacion) {
+  if (!titulo || !semana) {
     return NextResponse.json({ error: 'Faltan campos requeridos' }, { status: 400 })
   }
 
@@ -32,7 +32,6 @@ export async function POST(request: Request) {
       titulo,
       descripcion,
       semana: new Date(semana),
-      tipoEvaluacion,
       notaMaxima: notaMaxima ? Number(notaMaxima) : null,
       rubrica: {
         create: { nombre: `Rúbrica de ${titulo}` },
