@@ -90,29 +90,24 @@ export default async function RevisionCorreccionPage({
           id: correccion.id,
           estado: correccion.estado,
           comentarioGeneral: correccion.comentarioGeneral,
-          notaFinal: correccion.notaFinal ? Number(correccion.notaFinal) : null,
+          notaSugerida: correccion.notaSugerida ? Number(correccion.notaSugerida) : null,
           comentarioRevisor: correccion.comentarioRevisor,
           items: correccion.items.map((i) => ({
             itemRubricaId: i.itemRubricaId,
             puntaje: i.puntaje ? Number(i.puntaje) : null,
-            valorCualitativo: i.valorCualitativo,
             comentario: i.comentario,
           })),
         }}
         tpId={entrega.tp.id}
         tp={{
           titulo: entrega.tp.titulo,
-          tipoEvaluacion: entrega.tp.tipoEvaluacion,
           notaMaxima: entrega.tp.notaMaxima ? Number(entrega.tp.notaMaxima) : null,
           rubrica: {
             items: (entrega.tp.rubrica?.items ?? []).map((item) => ({
               id: item.id,
               titulo: item.titulo,
               descripcion: item.descripcion,
-              tipo: item.tipo,
-              puntajeMaximo: item.puntajeMaximo ? Number(item.puntajeMaximo) : null,
-              opcionesCualitativas: item.opcionesCualitativas,
-              peso: Number(item.peso),
+              valor: Number(item.valor),
             })),
           },
         }}
@@ -124,7 +119,7 @@ export default async function RevisionCorreccionPage({
         <PanelComparacion
           otrasCorrecciones={otrasCorrecciones.map((c) => ({
             id: c.id,
-            notaFinal: c.notaFinal ? Number(c.notaFinal) : null,
+            notaSugerida: c.notaSugerida ? Number(c.notaSugerida) : null,
             asignacion: {
               docente: { nombre: c.asignacion.docente.nombre },
               entrega: { alumno: { nombre: c.asignacion.entrega.alumno.nombre } },
@@ -132,7 +127,6 @@ export default async function RevisionCorreccionPage({
             items: c.items.map((i) => ({
               itemRubrica: { titulo: i.itemRubrica.titulo },
               puntaje: i.puntaje ? Number(i.puntaje) : null,
-              valorCualitativo: i.valorCualitativo,
             })),
           }))}
         />
