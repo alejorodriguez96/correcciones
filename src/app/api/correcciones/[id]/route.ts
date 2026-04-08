@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { calcularNotaFinal } from '@/lib/calculos'
+import { calcularNotaCalculada } from '@/lib/calculos'
 import { puedeVerCorreccion, puedeEditarCorreccion } from '@/lib/permisos'
 import type { EstadoCorreccion } from '@prisma/client'
 
@@ -93,11 +93,7 @@ export async function PUT(
     include: {
       asignacion: {
         include: {
-          entrega: {
-            include: {
-              tp: { include: { rubrica: { include: { items: true } } } },
-            },
-          },
+          entrega: { include: { tp: true } },
         },
       },
     },
@@ -115,19 +111,22 @@ export async function PUT(
   }
 
   const body = await request.json()
-  const { comentarioGeneral, items, enviarARevision } = body
+  const { comentarioGeneral, items, notaSugerida, enviarARevision } = body
 
   const tp = correccionExistente.asignacion.entrega.tp
-  const notaFinal = calcularNotaFinal({
-    tipoEvaluacion: tp.tipoEvaluacion,
-    notaMaxima: tp.notaMaxima ? Number(tp.notaMaxima) : null,
-    items: (items ?? []).map((i: { tipo: string; peso: number; puntaje: number | null; puntajeMaximo: number | null }) => ({
-      tipo: i.tipo,
-      peso: i.peso,
-      puntaje: i.puntaje,
-      puntajeMaximo: i.puntajeMaximo,
-    })),
-  })
+  const notaCalculada = calcularNotaCalculada(
+    (items ?? []).map((i: { puntaje: number | null }) => i.puntaje ?? null)
+  )
+
+  const notaMaxima = tp.notaMaxima ? Number(tp.notaMaxima) : 10
+  if (notaSugerida !== null && notaSugerida !== undefined) {
+    if (Number(notaSugerida) < 0 || Number(notaSugerida) > notaMaxima) {
+      return NextResponse.json(
+        { error: `notaSugerida debe estar entre 0 y ${notaMaxima}` },
+        { status: 400 }
+      )
+    }
+  }
 
   const nuevoEstado: EstadoCorreccion = enviarARevision ? 'PENDIENTE_REVISION' : 'BORRADOR'
 
@@ -139,13 +138,11 @@ export async function PUT(
         data: items.map((item: {
           itemRubricaId: string
           puntaje?: number
-          valorCualitativo?: string
           comentario?: string
         }) => ({
           correccionId: params.id,
           itemRubricaId: item.itemRubricaId,
           puntaje: item.puntaje ?? null,
-          valorCualitativo: item.valorCualitativo ?? null,
           comentario: item.comentario ?? null,
         })),
       })
@@ -153,7 +150,12 @@ export async function PUT(
 
     const updated = await tx.correccion.update({
       where: { id: params.id },
-      data: { comentarioGeneral, notaFinal, estado: nuevoEstado },
+      data: {
+        comentarioGeneral,
+        notaCalculada,
+        notaSugerida: notaSugerida !== undefined ? notaSugerida : null,
+        estado: nuevoEstado,
+      },
       include: { items: { include: { itemRubrica: true } } },
     })
 
