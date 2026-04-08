@@ -5,15 +5,15 @@ import { Button } from '@/components/ui/button'
 import { generarTextoMarkdown } from '@/lib/markdown'
 
 interface Props {
-  tp: { titulo: string; tipoEvaluacion: 'NUMERICA' | 'CUALITATIVA' | 'MIXTA' }
+  tp: { titulo: string }
   alumno: { nombre: string; legajo: string }
   correccion: {
     comentarioGeneral: string | null
-    notaFinal: number | null
+    notaSugerida: number | null
+    notaCalculada: number | null
     items: Array<{
-      itemRubrica: { titulo: string; tipo: 'NUMERICO' | 'CUALITATIVO' }
+      titulo: string
       puntaje: number | null
-      puntajeMaximo: number | null
       comentario: string | null
     }>
   }

@@ -6,30 +6,27 @@ import { ItemRubricaForm } from './ItemRubricaForm'
 import { TextoMarkdown } from './TextoMarkdown'
 import { PanelCalibracion } from './PanelCalibracion'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
-import { calcularNotaFinal } from '@/lib/calculos'
+import { calcularNotaCalculada } from '@/lib/calculos'
 
 interface ItemRubricaDef {
   id: string
   titulo: string
   descripcion: string | null
-  tipo: 'NUMERICO' | 'CUALITATIVO'
-  puntajeMaximo: number | null
-  opcionesCualitativas: string[]
-  peso: number
+  valor: number
 }
 
 interface CorreccionInput {
   id: string
   estado: string
   comentarioGeneral: string | null
-  notaFinal: number | null
+  notaSugerida: number | null
   comentarioRevisor: string | null
   items: Array<{
     itemRubricaId: string
     puntaje: number | null
-    valorCualitativo: string | null
     comentario: string | null
   }>
 }
@@ -39,7 +36,6 @@ interface Props {
   tpId: string
   tp: {
     titulo: string
-    tipoEvaluacion: 'NUMERICA' | 'CUALITATIVA' | 'MIXTA'
     notaMaxima: number | null
     rubrica: { items: ItemRubricaDef[] }
   }
@@ -53,6 +49,7 @@ export function FormularioCorreccion({ correccion, tpId, tp, alumno, urlMr }: Pr
     correccion.estado === 'APROBADA' || correccion.estado === 'PENDIENTE_REVISION'
 
   const [comentarioGeneral, setComentarioGeneral] = useState(correccion.comentarioGeneral ?? '')
+  const [notaSugerida, setNotaSugerida] = useState<number | null>(correccion.notaSugerida)
   const [valoresItems, setValoresItems] = useState(
     tp.rubrica.items.map((item) => {
       const existente = correccion.items.find((i) => i.itemRubricaId === item.id)
@@ -60,7 +57,6 @@ export function FormularioCorreccion({ correccion, tpId, tp, alumno, urlMr }: Pr
         existente ?? {
           itemRubricaId: item.id,
           puntaje: null,
-          valorCualitativo: null,
           comentario: null,
         }
       )
@@ -68,16 +64,7 @@ export function FormularioCorreccion({ correccion, tpId, tp, alumno, urlMr }: Pr
   )
   const [guardando, setGuardando] = useState(false)
 
-  const notaCalculada = calcularNotaFinal({
-    tipoEvaluacion: tp.tipoEvaluacion,
-    notaMaxima: tp.notaMaxima,
-    items: tp.rubrica.items.map((item, i) => ({
-      tipo: item.tipo,
-      peso: item.peso,
-      puntaje: valoresItems[i]?.puntaje ?? null,
-      puntajeMaximo: item.puntajeMaximo,
-    })),
-  })
+  const notaCalculada = calcularNotaCalculada(valoresItems.map((v) => v.puntaje ?? null))
 
   async function guardar(enviarARevision: boolean) {
     setGuardando(true)
@@ -86,11 +73,11 @@ export function FormularioCorreccion({ correccion, tpId, tp, alumno, urlMr }: Pr
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         comentarioGeneral: comentarioGeneral || null,
-        items: valoresItems.map((v, i) => ({
-          ...v,
-          tipo: tp.rubrica.items[i].tipo,
-          peso: tp.rubrica.items[i].peso,
-          puntajeMaximo: tp.rubrica.items[i].puntajeMaximo,
+        notaSugerida,
+        items: valoresItems.map((v) => ({
+          itemRubricaId: v.itemRubricaId,
+          puntaje: v.puntaje,
+          comentario: v.comentario,
         })),
         enviarARevision,
       }),
@@ -153,34 +140,49 @@ export function FormularioCorreccion({ correccion, tpId, tp, alumno, urlMr }: Pr
                 readonly={esReadonly}
               />
             </div>
-            {item.tipo === 'NUMERICO' && (
-              <div className="bg-slate-50 border rounded-lg p-3">
-                <p className="text-xs font-medium text-slate-400 mb-2 uppercase tracking-wide">
-                  Calibración
-                </p>
-                <PanelCalibracion
-                  itemRubricaId={item.id}
-                  tpId={tpId}
-                  puntajeActual={valoresItems[i]?.puntaje ?? null}
-                />
-              </div>
-            )}
+            <div className="bg-slate-50 border rounded-lg p-3">
+              <p className="text-xs font-medium text-slate-400 mb-2 uppercase tracking-wide">
+                Calibración
+              </p>
+              <PanelCalibracion
+                itemRubricaId={item.id}
+                tpId={tpId}
+                puntajeActual={valoresItems[i]?.puntaje ?? null}
+              />
+            </div>
           </div>
         ))}
       </div>
 
-      {/* Nota calculada */}
-      {tp.tipoEvaluacion !== 'CUALITATIVA' && (
-        <div className="bg-slate-50 border rounded-lg p-4">
-          <p className="text-sm text-slate-600">Nota final calculada (solo lectura)</p>
+      {/* Notas */}
+      <div className="bg-slate-50 border rounded-lg p-4 space-y-4">
+        <div>
+          <p className="text-sm text-slate-600">Nota calculada (automática)</p>
           <p className="text-2xl font-bold text-slate-900">
             {notaCalculada !== null ? notaCalculada : '—'}
             {tp.notaMaxima && (
               <span className="text-slate-400 text-lg"> / {tp.notaMaxima}</span>
             )}
           </p>
+          <p className="text-xs text-slate-400 mt-0.5">Mínimo 0 aunque los ítems sumen negativo</p>
         </div>
-      )}
+        <div>
+          <Label>Nota sugerida</Label>
+          <p className="text-xs text-slate-400 mb-1">La nota sugerida es la que importa</p>
+          <Input
+            type="number"
+            min={0}
+            max={tp.notaMaxima ?? 10}
+            step={0.5}
+            value={notaSugerida ?? ''}
+            onChange={(e) =>
+              setNotaSugerida(e.target.value !== '' ? Number(e.target.value) : null)
+            }
+            disabled={esReadonly}
+            className="w-32"
+          />
+        </div>
+      </div>
 
       {/* Comentario general */}
       <div>
@@ -202,11 +204,11 @@ export function FormularioCorreccion({ correccion, tpId, tp, alumno, urlMr }: Pr
           alumno={alumno}
           correccion={{
             comentarioGeneral: comentarioGeneral || null,
-            notaFinal: notaCalculada,
+            notaSugerida,
+            notaCalculada,
             items: tp.rubrica.items.map((item, i) => ({
-              itemRubrica: { titulo: item.titulo, tipo: item.tipo },
+              titulo: item.titulo,
               puntaje: valoresItems[i]?.puntaje ?? null,
-              puntajeMaximo: item.puntajeMaximo,
               comentario: valoresItems[i]?.comentario ?? null,
             })),
           }}
