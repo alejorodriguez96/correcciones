@@ -8,7 +8,6 @@ export default async function AdminTPsPage() {
       titulo: true,
       descripcion: true,
       semana: true,
-      tipoEvaluacion: true,
       notaMaxima: true,
       activo: true,
       rubrica: { select: { id: true } },

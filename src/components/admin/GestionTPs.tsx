@@ -6,7 +6,6 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { Badge } from '@/components/ui/badge'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { EditorRubrica } from '@/components/admin/EditorRubrica'
 
@@ -15,7 +14,6 @@ interface TP {
   titulo: string
   descripcion: string | null
   semana: Date | string
-  tipoEvaluacion: 'NUMERICA' | 'CUALITATIVA' | 'MIXTA'
   notaMaxima: number | null
   activo: boolean
   rubricaId: string | null
@@ -33,7 +31,6 @@ export function GestionTPs({ tps: inicial }: Props) {
   const [titulo, setTitulo] = useState('')
   const [descripcion, setDescripcion] = useState('')
   const [semana, setSemana] = useState('')
-  const [tipoEvaluacion, setTipoEvaluacion] = useState<'NUMERICA' | 'CUALITATIVA' | 'MIXTA'>('NUMERICA')
   const [notaMaxima, setNotaMaxima] = useState('10')
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState('')
@@ -42,8 +39,7 @@ export function GestionTPs({ tps: inicial }: Props) {
     e.preventDefault()
     setGuardando(true)
     setError('')
-    const body: Record<string, unknown> = { titulo, descripcion, semana, tipoEvaluacion }
-    if (tipoEvaluacion !== 'CUALITATIVA') body.notaMaxima = Number(notaMaxima)
+    const body: Record<string, unknown> = { titulo, descripcion, semana, notaMaxima: Number(notaMaxima) }
     const res = await fetch('/api/tps', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -67,7 +63,6 @@ export function GestionTPs({ tps: inicial }: Props) {
     setTitulo('')
     setDescripcion('')
     setSemana('')
-    setTipoEvaluacion('NUMERICA')
     setNotaMaxima('10')
     setAbrirNuevo(false)
     setGuardando(false)
@@ -87,7 +82,6 @@ export function GestionTPs({ tps: inicial }: Props) {
           <TableRow>
             <TableHead>Título</TableHead>
             <TableHead>Semana</TableHead>
-            <TableHead>Tipo</TableHead>
             <TableHead>Nota máx.</TableHead>
             <TableHead>Rúbrica</TableHead>
           </TableRow>
@@ -98,9 +92,6 @@ export function GestionTPs({ tps: inicial }: Props) {
               <TableCell className="font-medium">{t.titulo}</TableCell>
               <TableCell className="text-sm">
                 {new Date(t.semana).toLocaleDateString('es-AR')}
-              </TableCell>
-              <TableCell>
-                <Badge variant="secondary">{t.tipoEvaluacion}</Badge>
               </TableCell>
               <TableCell className="text-sm">{t.notaMaxima ?? '—'}</TableCell>
               <TableCell>
@@ -124,7 +115,7 @@ export function GestionTPs({ tps: inicial }: Props) {
           ))}
           {tps.length === 0 && (
             <TableRow>
-              <TableCell colSpan={5} className="text-center text-slate-500 py-8">
+              <TableCell colSpan={4} className="text-center text-slate-500 py-8">
                 No hay TPs registrados.
               </TableCell>
             </TableRow>
@@ -157,29 +148,15 @@ export function GestionTPs({ tps: inicial }: Props) {
               />
             </div>
             <div>
-              <Label>Tipo de evaluación</Label>
-              <select
-                className="w-full border rounded px-3 py-2 text-sm mt-1"
-                value={tipoEvaluacion}
-                onChange={(e) => setTipoEvaluacion(e.target.value as typeof tipoEvaluacion)}
-              >
-                <option value="NUMERICA">Numérica</option>
-                <option value="CUALITATIVA">Cualitativa</option>
-                <option value="MIXTA">Mixta</option>
-              </select>
+              <Label>Nota máxima</Label>
+              <Input
+                type="number"
+                min={1}
+                value={notaMaxima}
+                onChange={(e) => setNotaMaxima(e.target.value)}
+                required
+              />
             </div>
-            {tipoEvaluacion !== 'CUALITATIVA' && (
-              <div>
-                <Label>Nota máxima</Label>
-                <Input
-                  type="number"
-                  min={1}
-                  value={notaMaxima}
-                  onChange={(e) => setNotaMaxima(e.target.value)}
-                  required
-                />
-              </div>
-            )}
             {error && <p className="text-sm text-red-600">{error}</p>}
             <div className="flex gap-2 justify-end">
               <Button type="button" variant="ghost" onClick={() => setAbrirNuevo(false)}>
