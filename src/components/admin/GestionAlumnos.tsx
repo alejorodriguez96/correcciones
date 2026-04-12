@@ -29,6 +29,14 @@ export function GestionAlumnos({ alumnos: inicial }: Props) {
   const [importando, setImportando] = useState(false)
   const [mensajeImport, setMensajeImport] = useState('')
   const fileRef = useRef<HTMLInputElement>(null)
+  const [sincronizando, setSincronizando] = useState(false)
+  const [resultadoSync, setResultadoSync] = useState<{
+    creados: number
+    actualizados: number
+    desactivados: number
+    errores: string[]
+  } | null>(null)
+  const [errorSync, setErrorSync] = useState('')
 
   async function crearAlumno(e: React.FormEvent) {
     e.preventDefault()
@@ -74,6 +82,26 @@ export function GestionAlumnos({ alumnos: inicial }: Props) {
     if (fileRef.current) fileRef.current.value = ''
   }
 
+  async function sincronizarCanvas() {
+    setSincronizando(true)
+    setResultadoSync(null)
+    setErrorSync('')
+
+    const res = await fetch('/api/alumnos/canvas-sync', { method: 'POST' })
+    const data = await res.json().catch(() => ({}))
+
+    if (!res.ok) {
+      setErrorSync(data.error ?? 'Error al sincronizar')
+      setSincronizando(false)
+      return
+    }
+
+    setResultadoSync(data)
+    const actualizados = await fetch('/api/alumnos').then((r) => r.json())
+    setAlumnos(actualizados)
+    setSincronizando(false)
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center flex-wrap gap-2">
@@ -99,6 +127,13 @@ export function GestionAlumnos({ alumnos: inicial }: Props) {
               </Button>
             </label>
           </div>
+          <Button
+            variant="outline"
+            onClick={sincronizarCanvas}
+            disabled={sincronizando}
+          >
+            {sincronizando ? 'Sincronizando...' : 'Sincronizar con Canvas'}
+          </Button>
           <Button size="sm" onClick={() => setAbrirNuevo(true)}>
             Nuevo alumno
           </Button>
@@ -107,6 +142,23 @@ export function GestionAlumnos({ alumnos: inicial }: Props) {
 
       {mensajeImport && (
         <p className="text-sm text-slate-600 bg-slate-50 border rounded px-3 py-2">{mensajeImport}</p>
+      )}
+
+      {resultadoSync && (
+        <div className="text-sm text-green-700 bg-green-50 border border-green-200 rounded px-3 py-2">
+          Sync completado: {resultadoSync.creados} creados, {resultadoSync.actualizados} actualizados,{' '}
+          {resultadoSync.desactivados} desactivados
+          {resultadoSync.errores.length > 0 && (
+            <ul className="mt-1 list-disc list-inside text-red-600">
+              {resultadoSync.errores.map((e, i) => (
+                <li key={i}>{e}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+      {errorSync && (
+        <p className="text-sm text-red-600">{errorSync}</p>
       )}
 
       <Table>
