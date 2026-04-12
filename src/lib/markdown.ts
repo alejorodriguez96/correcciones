@@ -6,7 +6,7 @@ type ItemMarkdown = {
 
 type EntradaMarkdown = {
   tp: { titulo: string }
-  alumno: { nombre: string; legajo: string }
+  alumno: { nombre: string; legajo: string | null }
   correccion: {
     comentarioGeneral: string | null
     notaSugerida: number | null
@@ -20,7 +20,7 @@ export function generarTextoMarkdown(entrada: EntradaMarkdown): string {
   const lineas: string[] = []
 
   lineas.push(`## Corrección: ${tp.titulo}`)
-  lineas.push(`**Alumno:** ${alumno.nombre} (Legajo: ${alumno.legajo})`)
+  lineas.push(`**Alumno:** ${alumno.nombre} (Legajo: ${alumno.legajo ?? '—'})`)
   lineas.push('')
   lineas.push('### Evaluación por ítem')
   lineas.push('')

@@ -19,7 +19,7 @@ interface Correccion {
   notaSugerida: number | null
   asignacion: {
     entrega: {
-      alumno: { nombre: string; legajo: string }
+      alumno: { nombre: string; legajo: string | null }
       tp: { titulo: string }
     }
     docente: { nombre: string }
@@ -99,7 +99,7 @@ export function TablaRevision({ correcciones, total, aprobadas }: Props) {
                 <div>
                   <p className="font-medium">{c.asignacion.entrega.alumno.nombre}</p>
                   <p className="text-sm text-slate-500">
-                    {c.asignacion.entrega.alumno.legajo}
+                    {c.asignacion.entrega.alumno.legajo ?? '—'}
                   </p>
                 </div>
               </TableCell>

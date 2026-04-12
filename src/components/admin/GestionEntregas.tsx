@@ -14,14 +14,14 @@ interface Entrega {
   urlMR: string
   estado: string
   creadaEn: Date | string
-  alumno: { nombre: string; legajo: string }
+  alumno: { nombre: string; legajo: string | null }
   tp: { titulo: string }
 }
 
 interface Alumno {
   id: string
   nombre: string
-  legajo: string
+  legajo: string | null
 }
 
 interface TP {
@@ -134,7 +134,7 @@ export function GestionEntregas({ entregas: inicial, alumnos, tps }: Props) {
           {entregas.map((e) => (
             <TableRow key={e.id}>
               <TableCell>
-                {e.alumno.nombre} ({e.alumno.legajo})
+                {e.alumno.nombre} ({e.alumno.legajo ?? '—'})
               </TableCell>
               <TableCell className="text-sm">{e.tp.titulo}</TableCell>
               <TableCell>
@@ -188,7 +188,7 @@ export function GestionEntregas({ entregas: inicial, alumnos, tps }: Props) {
                 <option value="">Seleccionar alumno</option>
                 {alumnos.map((a) => (
                   <option key={a.id} value={a.id}>
-                    {a.nombre} ({a.legajo})
+                    {a.nombre} ({a.legajo ?? '—'})
                   </option>
                 ))}
               </select>

@@ -39,7 +39,7 @@ interface Props {
     notaMaxima: number | null
     rubrica: { items: ItemRubricaDef[] }
   }
-  alumno: { nombre: string; legajo: string }
+  alumno: { nombre: string; legajo: string | null }
   urlMr: string
 }
 
@@ -103,7 +103,7 @@ export function FormularioCorreccion({ correccion, tpId, tp, alumno, urlMr }: Pr
       <div className="bg-white border rounded-lg p-4">
         <h2 className="font-semibold text-lg">{tp.titulo}</h2>
         <p className="text-slate-600 text-sm mt-1">
-          {alumno.nombre} — Legajo {alumno.legajo}
+          {alumno.nombre} — Legajo {alumno.legajo ?? '—'}
         </p>
         <a
           href={urlMr}

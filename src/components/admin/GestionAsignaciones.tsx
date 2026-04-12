@@ -13,7 +13,7 @@ interface Asignacion {
   archivada: boolean
   docente: { nombre: string }
   entrega: {
-    alumno: { nombre: string; legajo: string }
+    alumno: { nombre: string; legajo: string | null }
     tp: { titulo: string }
   }
 }
@@ -25,7 +25,7 @@ interface Docente {
 
 interface Entrega {
   id: string
-  alumno: { nombre: string; legajo: string }
+  alumno: { nombre: string; legajo: string | null }
   tp: { titulo: string }
 }
 
@@ -93,7 +93,7 @@ export function GestionAsignaciones({ asignaciones: inicial, docentes, entregas 
           {asignaciones.map((a) => (
             <TableRow key={a.id}>
               <TableCell>
-                {a.entrega.alumno.nombre} ({a.entrega.alumno.legajo})
+                {a.entrega.alumno.nombre} ({a.entrega.alumno.legajo ?? '—'})
               </TableCell>
               <TableCell className="text-sm">{a.entrega.tp.titulo}</TableCell>
               <TableCell className="text-sm">{a.docente.nombre}</TableCell>
@@ -134,7 +134,7 @@ export function GestionAsignaciones({ asignaciones: inicial, docentes, entregas 
                 <option value="">Seleccionar entrega</option>
                 {entregas.map((e) => (
                   <option key={e.id} value={e.id}>
-                    {e.alumno.nombre} ({e.alumno.legajo}) — {e.tp.titulo}
+                    {e.alumno.nombre} ({e.alumno.legajo ?? '—'}) — {e.tp.titulo}
                   </option>
                 ))}
               </select>

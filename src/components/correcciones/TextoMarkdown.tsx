@@ -6,7 +6,7 @@ import { generarTextoMarkdown } from '@/lib/markdown'
 
 interface Props {
   tp: { titulo: string }
-  alumno: { nombre: string; legajo: string }
+  alumno: { nombre: string; legajo: string | null }
   correccion: {
     comentarioGeneral: string | null
     notaSugerida: number | null

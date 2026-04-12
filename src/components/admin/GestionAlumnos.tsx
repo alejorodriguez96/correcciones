@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 interface Alumno {
   id: string
   nombre: string
-  legajo: string
+  legajo: string | null
   email: string | null
 }
 
@@ -121,7 +121,7 @@ export function GestionAlumnos({ alumnos: inicial }: Props) {
           {alumnos.map((a) => (
             <TableRow key={a.id}>
               <TableCell>{a.nombre}</TableCell>
-              <TableCell className="font-mono text-sm">{a.legajo}</TableCell>
+              <TableCell className="font-mono text-sm">{a.legajo ?? '—'}</TableCell>
               <TableCell className="text-sm text-slate-600">{a.email ?? '—'}</TableCell>
             </TableRow>
           ))}

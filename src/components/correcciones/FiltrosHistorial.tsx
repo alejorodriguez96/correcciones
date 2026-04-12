@@ -14,7 +14,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { EstadoBadge } from '@/components/correcciones/EstadoBadge'
 
 interface Props {
-  alumnos: Array<{ id: string; nombre: string; legajo: string }>
+  alumnos: Array<{ id: string; nombre: string; legajo: string | null }>
   tps: Array<{ id: string; titulo: string }>
   docentes: Array<{ id: string; nombre: string }>
   esAdmin: boolean
@@ -24,7 +24,7 @@ interface Props {
     estado: string
     notaSugerida: number | null
     actualizadaEn: Date | string
-    alumno: { nombre: string; legajo: string }
+    alumno: { nombre: string; legajo: string | null }
     tp: { titulo: string }
     docente: { nombre: string }
     aprobadaPor: { nombre: string } | null
@@ -65,7 +65,7 @@ export function FiltrosHistorial({
             <SelectItem value="todos">Todos los alumnos</SelectItem>
             {alumnos.map((a) => (
               <SelectItem key={a.id} value={a.id}>
-                {a.nombre} ({a.legajo})
+                {a.nombre} ({a.legajo ?? '—'})
               </SelectItem>
             ))}
           </SelectContent>
@@ -145,7 +145,7 @@ export function FiltrosHistorial({
           {correcciones.map((c) => (
             <TableRow key={c.id}>
               <TableCell>
-                {c.alumno.nombre} ({c.alumno.legajo})
+                {c.alumno.nombre} ({c.alumno.legajo ?? '—'})
               </TableCell>
               <TableCell className="text-sm">{c.tp.titulo}</TableCell>
               <TableCell className="text-sm">{c.docente.nombre}</TableCell>
