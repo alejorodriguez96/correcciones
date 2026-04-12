@@ -86,20 +86,21 @@ export function GestionAlumnos({ alumnos: inicial }: Props) {
     setSincronizando(true)
     setResultadoSync(null)
     setErrorSync('')
-
-    const res = await fetch('/api/alumnos/canvas-sync', { method: 'POST' })
-    const data = await res.json().catch(() => ({}))
-
-    if (!res.ok) {
-      setErrorSync(data.error ?? 'Error al sincronizar')
+    try {
+      const res = await fetch('/api/alumnos/canvas-sync', { method: 'POST' })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        setErrorSync(data.error ?? 'Error al sincronizar')
+        return
+      }
+      setResultadoSync(data)
+      const actualizados = await fetch('/api/alumnos').then((r) => r.json())
+      setAlumnos(actualizados)
+    } catch {
+      setErrorSync('Error de red al sincronizar')
+    } finally {
       setSincronizando(false)
-      return
     }
-
-    setResultadoSync(data)
-    const actualizados = await fetch('/api/alumnos').then((r) => r.json())
-    setAlumnos(actualizados)
-    setSincronizando(false)
   }
 
   return (
@@ -128,6 +129,7 @@ export function GestionAlumnos({ alumnos: inicial }: Props) {
             </label>
           </div>
           <Button
+            size="sm"
             variant="outline"
             onClick={sincronizarCanvas}
             disabled={sincronizando}
