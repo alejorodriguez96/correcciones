@@ -71,11 +71,12 @@ model ItemRubrica {
 }
 
 model Alumno {
-  id     String  @id @default(cuid())
-  nombre String
-  legajo String  @unique
-  email  String?
-  activo Boolean @default(true)
+  id       String  @id @default(cuid())
+  nombre   String
+  legajo   String? @unique
+  email    String?
+  activo   Boolean @default(true)
+  canvasId String? @unique @map("canvas_id")
 
   entregas Entrega[]
 
