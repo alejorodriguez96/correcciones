@@ -94,8 +94,8 @@ export function GestionAlumnos({ alumnos: inicial }: Props) {
         return
       }
       setResultadoSync(data)
-      const actualizados = await fetch('/api/alumnos').then((r) => r.json())
-      setAlumnos(actualizados)
+      const r = await fetch('/api/alumnos')
+      if (r.ok) setAlumnos(await r.json())
     } catch {
       setErrorSync('Error de red al sincronizar')
     } finally {
