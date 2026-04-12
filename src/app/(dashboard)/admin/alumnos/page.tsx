@@ -3,6 +3,7 @@ import { GestionAlumnos } from '@/components/admin/GestionAlumnos'
 
 export default async function AdminAlumnosPage() {
   const alumnos = await prisma.alumno.findMany({
+    where: { activo: true },
     select: { id: true, nombre: true, legajo: true, email: true },
     orderBy: { nombre: 'asc' },
   })
