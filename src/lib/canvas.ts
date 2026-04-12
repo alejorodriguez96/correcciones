@@ -4,7 +4,7 @@ export interface CanvasStudent {
   email: string | null
 }
 
-interface RawCanvasUser {
+export interface RawCanvasUser {
   id?: number
   name?: string
   login_id?: string
@@ -21,9 +21,9 @@ export function parseCanvasStudents(raw: RawCanvasUser[]): CanvasStudent[] {
 }
 
 export async function fetchCanvasStudents(): Promise<CanvasStudent[]> {
-  const baseUrl = process.env.CANVAS_API_URL
-  const token = process.env.CANVAS_API_TOKEN
-  const courseId = process.env.CANVAS_COURSE_ID
+  const baseUrl = process.env.CANVAS_API_URL?.trim()
+  const token = process.env.CANVAS_API_TOKEN?.trim()
+  const courseId = process.env.CANVAS_COURSE_ID?.trim()
 
   if (!baseUrl || !token || !courseId) {
     throw new Error('CANVAS_API_URL, CANVAS_API_TOKEN y CANVAS_COURSE_ID son requeridos')
@@ -34,7 +34,7 @@ export async function fetchCanvasStudents(): Promise<CanvasStudent[]> {
     `${baseUrl}/api/v1/courses/${courseId}/students?per_page=100`
 
   while (url) {
-    const res = await fetch(url, {
+    const res: Response = await fetch(url, {
       headers: { Authorization: `Bearer ${token}` },
     })
 
@@ -47,8 +47,8 @@ export async function fetchCanvasStudents(): Promise<CanvasStudent[]> {
     allStudents.push(...parseCanvasStudents(data))
 
     // Handle pagination via Link header
-    const linkHeader = res.headers.get('Link') ?? ''
-    const nextMatch = linkHeader.match(/<([^>]+)>;\s*rel="next"/)
+    const linkHeader: string = res.headers.get('Link') ?? ''
+    const nextMatch: RegExpMatchArray | null = linkHeader.match(/<([^>]+)>;\s*rel="next"/)
     url = nextMatch ? nextMatch[1] : null
   }
 
