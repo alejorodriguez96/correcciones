@@ -50,41 +50,39 @@ export async function POST() {
   const errores: string[] = []
   let desactivados = 0
 
-  await prisma.$transaction(async (tx) => {
-    for (const student of canvasStudents) {
-      seenCanvasIds.add(student.canvasId)
-      try {
-        await tx.alumno.upsert({
-          where: { canvasId: student.canvasId },
-          update: { nombre: student.nombre, email: student.email, activo: true },
-          create: {
-            nombre: student.nombre,
-            email: student.email,
-            canvasId: student.canvasId,
-            legajo: null,
-          },
-        })
+  for (const student of canvasStudents) {
+    seenCanvasIds.add(student.canvasId)
+    try {
+      await prisma.alumno.upsert({
+        where: { canvasId: student.canvasId },
+        update: { nombre: student.nombre, email: student.email, activo: true },
+        create: {
+          nombre: student.nombre,
+          email: student.email,
+          canvasId: student.canvasId,
+          legajo: null,
+        },
+      })
 
-        if (existingSet.has(student.canvasId)) {
-          actualizados++
-        } else {
-          creados++
-        }
-      } catch (e) {
-        errores.push(`Error procesando canvas_id ${student.canvasId}: ${(e as Error).message}`)
+      if (existingSet.has(student.canvasId)) {
+        actualizados++
+      } else {
+        creados++
       }
+    } catch (e) {
+      errores.push(`Error procesando canvas_id ${student.canvasId}: ${(e as Error).message}`)
     }
+  }
 
-    const { count } = await tx.alumno.updateMany({
-      where: {
-        canvasId: { not: null },
-        NOT: { canvasId: { in: Array.from(seenCanvasIds) } },
-        activo: true,
-      },
-      data: { activo: false },
-    })
-    desactivados = count
+  const { count } = await prisma.alumno.updateMany({
+    where: {
+      canvasId: { not: null },
+      NOT: { canvasId: { in: Array.from(seenCanvasIds) } },
+      activo: true,
+    },
+    data: { activo: false },
   })
+  desactivados = count
 
   return NextResponse.json({ creados, actualizados, desactivados, errores })
 }
