@@ -21,12 +21,12 @@ export function parseCanvasStudents(raw: RawCanvasUser[]): CanvasStudent[] {
 }
 
 export async function fetchCanvasStudents(): Promise<CanvasStudent[]> {
-  const baseUrl = process.env.CANVAS_API_URL?.trim()
-  const token = process.env.CANVAS_API_TOKEN?.trim()
+  const baseUrl = process.env.CANVAS_API_URL?.trim().replace(/\/api\/v1\/?$/, '')
+  const token = (process.env.CANVAS_API_TOKEN ?? process.env.CANVAS_API_KEY)?.trim()
   const courseId = process.env.CANVAS_COURSE_ID?.trim()
 
   if (!baseUrl || !token || !courseId) {
-    throw new Error('CANVAS_API_URL, CANVAS_API_TOKEN y CANVAS_COURSE_ID son requeridos')
+    throw new Error('CANVAS_API_URL, CANVAS_API_KEY y CANVAS_COURSE_ID son requeridos')
   }
 
   const allStudents: CanvasStudent[] = []

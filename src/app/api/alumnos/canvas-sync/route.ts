@@ -9,9 +9,9 @@ export async function POST() {
     return NextResponse.json({ error: 'No autorizado' }, { status: 403 })
   }
 
-  if (!process.env.CANVAS_API_URL || !process.env.CANVAS_API_TOKEN || !process.env.CANVAS_COURSE_ID) {
+  if (!process.env.CANVAS_API_URL || !(process.env.CANVAS_API_TOKEN ?? process.env.CANVAS_API_KEY) || !process.env.CANVAS_COURSE_ID) {
     return NextResponse.json(
-      { error: 'Canvas no está configurado. Verificar CANVAS_API_URL, CANVAS_API_TOKEN y CANVAS_COURSE_ID en el servidor.' },
+      { error: 'Canvas no está configurado. Verificar CANVAS_API_URL, CANVAS_API_KEY y CANVAS_COURSE_ID en el servidor.' },
       { status: 503 }
     )
   }
