@@ -14,7 +14,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { EstadoBadge } from '@/components/correcciones/EstadoBadge'
 
 interface Props {
-  alumnos: Array<{ id: string; nombre: string; legajo: string }>
+  alumnos: Array<{ id: string; nombre: string; legajo: string | null }>
   tps: Array<{ id: string; titulo: string }>
   docentes: Array<{ id: string; nombre: string }>
   esAdmin: boolean
@@ -24,7 +24,7 @@ interface Props {
     estado: string
     notaSugerida: number | null
     actualizadaEn: Date | string
-    alumno: { nombre: string; legajo: string }
+    alumno: { nombre: string; legajo: string | null }
     tp: { titulo: string }
     docente: { nombre: string }
     aprobadaPor: { nombre: string } | null

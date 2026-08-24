@@ -14,14 +14,14 @@ interface Entrega {
   urlMR: string
   estado: string
   creadaEn: Date | string
-  alumno: { nombre: string; legajo: string }
+  alumno: { nombre: string; legajo: string | null }
   tp: { titulo: string }
 }
 
 interface Alumno {
   id: string
   nombre: string
-  legajo: string
+  legajo: string | null
 }
 
 interface TP {

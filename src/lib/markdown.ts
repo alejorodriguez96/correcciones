@@ -6,7 +6,7 @@ type ItemMarkdown = {
 
 type EntradaMarkdown = {
   tp: { titulo: string }
-  alumno: { nombre: string; legajo: string }
+  alumno: { nombre: string; legajo: string | null }
   correccion: {
     comentarioGeneral: string | null
     notaSugerida: number | null

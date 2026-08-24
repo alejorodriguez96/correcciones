@@ -19,7 +19,7 @@ interface Correccion {
   notaSugerida: number | null
   asignacion: {
     entrega: {
-      alumno: { nombre: string; legajo: string }
+      alumno: { nombre: string; legajo: string | null }
       tp: { titulo: string }
     }
     docente: { nombre: string }

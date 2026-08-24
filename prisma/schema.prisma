@@ -73,7 +73,7 @@ model ItemRubrica {
 model Alumno {
   id     String  @id @default(cuid())
   nombre String
-  legajo String  @unique
+  legajo String? @unique
   email  String?
   activo Boolean @default(true)
 

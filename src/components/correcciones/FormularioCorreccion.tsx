@@ -39,7 +39,7 @@ interface Props {
     notaMaxima: number | null
     rubrica: { items: ItemRubricaDef[] }
   }
-  alumno: { nombre: string; legajo: string }
+  alumno: { nombre: string; legajo: string | null }
   urlMr: string
 }
 

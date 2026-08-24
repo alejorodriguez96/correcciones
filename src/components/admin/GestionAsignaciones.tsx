@@ -13,7 +13,7 @@ interface Asignacion {
   archivada: boolean
   docente: { nombre: string }
   entrega: {
-    alumno: { nombre: string; legajo: string }
+    alumno: { nombre: string; legajo: string | null }
     tp: { titulo: string }
   }
 }
@@ -25,7 +25,7 @@ interface Docente {
 
 interface Entrega {
   id: string
-  alumno: { nombre: string; legajo: string }
+  alumno: { nombre: string; legajo: string | null }
   tp: { titulo: string }
 }
 

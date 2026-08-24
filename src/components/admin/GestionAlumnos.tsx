@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 interface Alumno {
   id: string
   nombre: string
-  legajo: string
+  legajo: string | null
   email: string | null
 }
 
